@@ -1,0 +1,23 @@
+{
+  "name": "XIT - Uriel Edition",
+  "short_name": "XIT-Uriel",
+  "description": "Aplicação móvel inteligente para gestão e monitoramento.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f7",
+  "theme_color": "#2c3e50",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192?text=XIT+Icon",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512?text=XIT+Logo",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["productivity", "business"]
+}
