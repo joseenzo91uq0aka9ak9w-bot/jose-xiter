@@ -1,20 +1,43 @@
 name: Gerar APK
-on: [push, workflow_dispatch]
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: unzip -o 'jose-xiter-flutuante*.zip' -d projeto
-      - uses: actions/setup-java@v4
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
         with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+          node-version: 20
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
         with:
-          gradle-version: '8.7'
-      - run: gradle -p projeto assembleDebug
-      - uses: actions/upload-artifact@v4
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Inicializar projeto Capacitor e Android
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "XIT Uriel Edition" "com.uriel.xit" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Enviar APK como artefato
+        uses: actions/upload-artifact@v4
         with:
-          name: jose-xiter-apk
-          path: projeto/app/build/outputs/apk/debug/app-debug.apk
+          name: XIT-Uriel-Edition-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
