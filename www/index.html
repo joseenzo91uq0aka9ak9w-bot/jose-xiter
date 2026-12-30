@@ -1,215 +1,482 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>XIT - Uriel Edition | Solução Inteligente</title>
-    
-    <!-- Meta Tags Essenciais para Mobile e APK -->
-    <meta name="description" content="XIT - Uriel Edition: Plataforma integrada de gestão e mobilidade com interface intuitiva.">
-    <meta name="theme-color" content="#2c3e50">
-    <link rel="manifest" href="./manifest.json
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>@Uriel.wq 1.108.X (Visual)</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --panel: #191919;
+      --red: #e10613;
+      --red-dark: #7a040b;
+      --line: #d90b18;
+      --text: #f5f5f5;
+      --muted: #b3b3b3;
+    }
 
-    <!-- Ícone do Favicon (Simulado) -->
-    <link rel="icon" type="image/png" href="https://via.placeholder.com/32x32?text=X">
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
 
-    <style>
-        /* --- Variáveis de Design System --- */
-        :root {
-            --primary-color: #2c3e50;       /* Azul Profundo - Uriel Core */
-            --secondary-color: #3498db;     /* Azul Claro - Conectividade */
-            --accent-color: #e67e22;        /* Laranja - Energia e Ação */
-            --bg-light: #f8f9fa;            /* Fundo Suave */
-            --text-dark: #2c3e50;           /* Texto Principal */
-            --text-muted: #7f8c8d;          /* Texto Secundário */
-            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
-            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
-            --radius: 8px;                  /* Bordas Arredondadas */
-        }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1b1b1b;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+    }
 
-        /* --- Reset & Base --- */
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            line-height: 1.6;
-            color: var(--text-dark);
-            background-color: var(--bg-light);
-            overflow-x: hidden;
-        }
+    /* Fundo simulado para visualizar o FOV */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.75)),
+        repeating-linear-gradient(90deg, #242424 0 2px, transparent 2px 48px),
+        repeating-linear-gradient(0deg, #242424 0 2px, transparent 2px 48px);
+    }
 
-        /* --- Header & Navigation --- */
-        header {
-            background: linear-gradient(135deg, var(--primary-color), #1a252f);
-            color: white;
-            padding: 1.5rem 0;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            box-shadow: var(--shadow-md);
-        }
+    .note {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      text-align: center;
+      font-size: 11px;
+      color: #ddd;
+      background: rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 6px 10px;
+      border-radius: 6px;
+      z-index: 5;
+    }
 
-        .nav-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    /* Círculo visual do FOV */
+    .fov-ring {
+      position: fixed;
+      left: 50%;
+      top: 46%;
+      width: 180px;
+      height: 180px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2px solid rgba(255, 35, 50, 0.9);
+      box-shadow: 0 0 14px rgba(225, 6, 19, 0.45);
+      pointer-events: none;
+      display: none;
+      z-index: 10;
+    }
 
-        .logo {
-            font-size: 1.8rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+    .fov-ring.show { display: block; }
 
-        .logo span { color: var(--accent-color); }
+    /* Chip para reabrir quando fechar o painel com X */
+    .reopen-chip {
+      position: fixed;
+      right: 14px;
+      bottom: 22px;
+      z-index: 30;
+      display: none;
+      background: var(--red);
+      color: #fff;
+      border: 1px solid #ff6b75;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
 
-        nav ul {
-            list-style: none;
-            display: flex;
-            gap: 2rem;
-        }
+    .reopen-chip.show { display: block; }
 
-        nav a {
-            text-decoration: none;
-            color: rgba(255,255,255,0.9);
-            font-weight: 500;
-            transition: color 0.3s ease;
-        }
+    /* Janela estilo @Uriel.wq */
+    .window {
+      position: fixed;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      width: min(92vw, 390px);
+      background: var(--panel);
+      border: 2px solid var(--red);
+      box-shadow: 0 18px 45px rgba(0,0,0,0.8);
+      z-index: 20;
+    }
 
-        nav a:hover { color: var(--accent-color); }
+    .window.hidden { display: none; }
 
-        /* --- Hero Section --- */
-        .hero {
-            background: url('https://via.placeholder.com/1920x600?text=Uriel+Landscape') no-repeat center center/cover;
-            padding: 5rem 1.5rem;
-            text-align: center;
-            color: white;
-            position: relative;
-        }
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--red);
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      touch-action: none;
+    }
 
-        .hero::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(44, 62, 80, 0.7); /* Overlay Azul */
-        }
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 4px;
+    }
 
-        .hero-content {
-            position: relative;
-            z-index: 1;
-            max-width: 800px;
-            margin: 0 auto;
-        }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #141414;
+      border-bottom: 2px solid var(--line);
+    }
 
-        .hero h1 {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
+    .tab {
+      background: #232323;
+      color: #eee;
+      border: 1px solid #3a3a3a;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-        .hero p {
-            font-size: 1.25rem;
-            margin-bottom: 2rem;
-            opacity: 0.9;
-        }
+    .tab.active {
+      background: var(--red);
+      border-color: #ff5b66;
+      color: #fff;
+    }
 
-        /* --- Componentes de UI (Cards & Botões) --- */
-        .container {
-            max-width: 1200px;
-            margin: -3rem auto 2rem;
-            padding: 0 1.5rem;
-            position: relative;
-            z-index: 2;
-        }
+    .body { padding: 10px 12px 14px; }
+    .page { display: none; }
+    .page.active { display: block; }
 
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 2px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-        .card {
-            background: white;
-            border-radius: var(--radius);
-            padding: 2rem;
-            box-shadow: var(--shadow-md);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border-top: 4px solid transparent;
-        }
+    .box {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--red);
+      background: #101010;
+      display: grid;
+      place-items: center;
+      color: #ff2b38;
+      font-size: 13px;
+      font-weight: 900;
+    }
 
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
-            border-top-color: var(--accent-color);
-        }
+    .check-row.checked .box::after { content: "✓"; }
 
-        .card h3 {
-            color: var(--primary-color);
-            margin-bottom: 1rem;
-            font-size: 1.4rem;
-        }
+    .divider {
+      height: 2px;
+      background: var(--line);
+      margin: 10px 0;
+    }
 
-        .btn-primary {
-            display: inline-block;
-            background-color: var(--accent-color);
-            color: white;
-            padding: 0.8rem 2rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.3s ease, transform 0.2s;
-            border: none;
-        }
+    .fov-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+      align-items: center;
+    }
 
-        .btn-primary:hover {
-            background-color: #d35400;
-            transform: scale(1.05);
-        }
+    .bar-wrap {
+      position: relative;
+      height: 26px;
+      background: #262626;
+      border: 1px solid #444;
+      overflow: hidden;
+    }
 
-        /* --- Footer --- */
-        footer {
-            background-color: var(--primary-color);
-            color: white;
-            text-align: center;
-            padding: 2rem 0;
-            margin-top: auto;
-        }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--red);
+    }
 
-        .footer-content p { opacity: 0.8; font-size: 0.9rem; }
+    .bar-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      text-shadow: 0 1px 2px #000;
+    }
 
-        /* --- Responsividade Mobile --- */
-        @media (max-width: 768px) {
-            .hero h1 { font-size: 2.2rem; }
-            nav ul { gap: 1rem; font-size: 0.9rem; }
-            .card-grid { grid-template-columns: 1fr; }
-        }
+    .fov-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
 
-        /* --- Utilitários de Animação --- */
-        .fade-in { animation: fadeIn 0.8s ease-out forwards; opacity: 0; transform: translateY(20px); }
-        
-        @keyframes fadeIn {
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+    .select-btn {
+      width: 100%;
+      background: #222;
+      color: #fff;
+      border: 1px solid #444;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .mode-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 8px 0 6px;
+    }
+
+    .radio-row {
+      display: flex;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--red-dark);
+      border: 1px solid #ff4d58;
+    }
+
+    .radio-item.active .dot {
+      background: #ff1e2d;
+      box-shadow: 0 0 8px #ff1e2d;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  </style>
 </head>
 <body>
+  <div class="stage">
+    <div class="note">Modo visual (sem efeito no jogo) • FOV salvo apenas dentro deste app</div>
+    <div class="fov-ring" id="fovRing"></div>
+  </div>
 
-    <!-- Cabeçalho -->
-    <header>
-        <div class="nav-container">
-            <div class="logo">
-                🌟 XIT <span>Uriel Edition</span>
-            </div>
-            <nav>
-                <ul>
-                    <li><a href="#inicio">Início</a></li>
-                    <li><a href="#funcionalidades">Funcionalidades</a></li>
-                    <li><a href="#sobre">Sobre</a></
+  <button class="reopen-chip" id="reopenChip" type="button">Abrir @Uriel.wq</button>
+
+  <section class="window" id="panelWindow">
+    <div class="titlebar" id="dragHandle">
+      <span>@Uriel.wq 1.108.X</span>
+      <button class="close-btn" id="closeBtn" type="button" aria-label="Fechar">X</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-page="aimbot" type="button">Aimbot</button>
+      <button class="tab" data-page="esp" type="button">ESP</button>
+      <button class="tab" data-page="info" type="button">Info</button>
+    </div>
+
+    <div class="body">
+      <div class="page active" id="page-aimbot">
+        <div class="check-row" id="aimbotRow">
+          <span class="box"></span>
+          <span>Ativar Aimbot</span>
+        </div>
+
+        <div class="check-row" id="fovRow">
+          <span class="box"></span>
+          <span>Exibir Círculo do FOV</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="fov-grid">
+          <div class="bar-wrap">
+            <div class="bar-fill" id="fovFill"></div>
+            <div class="bar-label" id="fovText">100%</div>
+            <input class="fov-range" id="fovSlider" type="range" min="15" max="100" value="100" />
+          </div>
+          <div style="font-size:13px;font-weight:700;">Regular AIMFOV</div>
+        </div>
+
+        <div class="fov-grid" style="margin-top:8px;">
+          <button class="select-btn" id="boneBtn" type="button">Pescoço</button>
+          <button class="select-btn" id="targetBtn" type="button">▼ Target</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="mode-title">Tipo de Aimbot</div>
+        <div class="radio-row">
+          <div class="radio-item active" data-mode="atirar">
+            <span class="dot"></span>
+            <span>Ao atirar</span>
+          </div>
+          <div class="radio-item" data-mode="olhar">
+            <span class="dot"></span>
+            <span>Ao Olhar</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-esp">
+        <div class="check-row" id="espBoxRow">
+          <span class="box"></span>
+          <span>ESP Box (Visual)</span>
+        </div>
+        <div class="check-row" id="espLineRow">
+          <span class="box"></span>
+          <span>ESP Linhas (Visual)</span>
+        </div>
+      </div>
+
+      <div class="page" id="page-info">
+        <p class="muted">
+          Painel visual inspirado no print enviado. Não lê memória, não altera arquivos do jogo e não permanece sobre outros apps após fechar o APK.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const KEY = "uriel_visual_state_v1";
+    const defaults = {
+      aimbot: false,
+      showFov: true,
+      fov: 100,
+      boneIndex: 0,
+      targetIndex: 0,
+      mode: "atirar",
+      espBox: false,
+      espLine: false
+    };
+
+    const bones = ["Pescoço", "Cabeça", "Peito"];
+    const targets = ["▼ Target", "▼ Próximo", "▼ Visível"];
+
+    let state = { ...defaults };
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (saved) state = { ...defaults, ...saved };
+    } catch (_) {}
+
+    const fovRing = document.getElementById("fovRing");
+    const fovFill = document.getElementById("fovFill");
+    const fovText = document.getElementById("fovText");
+    const fovSlider = document.getElementById("fovSlider");
+    const aimbotRow = document.getElementById("aimbotRow");
+    const fovRow = document.getElementById("fovRow");
+    const espBoxRow = document.getElementById("espBoxRow");
+    const espLineRow = document.getElementById("espLineRow");
+    const boneBtn = document.getElementById("boneBtn");
+    const targetBtn = document.getElementById("targetBtn");
+    const panelWindow = document.getElementById("panelWindow");
+    const reopenChip = document.getElementById("reopenChip");
+
+    function saveAndRender() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+
+      aimbotRow.classList.toggle("checked", state.aimbot);
+      fovRow.classList.toggle("checked", state.showFov);
+      espBoxRow.classList.toggle("checked", state.espBox);
+      espLineRow.classList.toggle("checked", state.espLine);
+
+      fovSlider.value = state.fov;
+      fovFill.style.width = state.fov + "%";
+      fovText.textContent = state.fov + "%";
+
+      const px = Math.round(70 + (state.fov / 100) * 190);
+      fovRing.style.width = px + "px";
+      fovRing.style.height = px + "px";
+      fovRing.classList.toggle("show", state.showFov);
+
+      boneBtn.textContent = bones[state.boneIndex % bones.length];
+      targetBtn.textContent = targets[state.targetIndex % targets.length];
+
+      document.querySelectorAll(".radio-item").forEach((el) => {
+        el.classList.toggle("active", el.dataset.mode === state.mode);
+      });
+    }
+
+    aimbotRow.addEventListener("click", () => { state.aimbot = !state.aimbot; saveAndRender(); });
+    fovRow.addEventListener("click", () => { state.showFov = !state.showFov; saveAndRender(); });
+    espBoxRow.addEventListener("click", () => { state.espBox = !state.espBox; saveAndRender(); });
+    espLineRow.addEventListener("click", () => { state.espLine = !state.espLine; saveAndRender(); });
+    fovSlider.addEventListener("input", (e) => { state.fov = Number(e.target.value); saveAndRender(); });
+
+    boneBtn.addEventListener("click", () => { state.boneIndex = (state.boneIndex + 1) % bones.length; saveAndRender(); });
+    targetBtn.addEventListener("click", () => { state.targetIndex = (state.targetIndex + 1) % targets.length; saveAndRender(); });
+
+    document.querySelectorAll(".radio-item").forEach((el) => {
+      el.addEventListener("click", () => { state.mode = el.dataset.mode; saveAndRender(); });
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("page-" + tab.dataset.page).classList.add("active");
+      });
+    });
+
+    document.getElementById("closeBtn").addEventListener("click", () => {
+      panelWindow.classList.add("hidden");
+      reopenChip.classList.add("show");
+    });
+
+    reopenChip.addEventListener("click", () => {
+      panelWindow.classList.remove("hidden");
+      reopenChip.classList.remove("show");
+    });
+
+    // Arrastar janela pelo topo vermelho
+    const handle = document.getElementById("dragHandle");
+    let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".close-btn")) return;
+      dragging = true;
+      const rect = panelWindow.getBoundingClientRect();
+      origX = rect.left + rect.width / 2;
+      origY = rect.top + rect.height / 2;
+      startX = e.clientX;
+      startY = e.clientY;
+      panelWindow.style.transform = "none";
+      panelWindow.style.left = (origX - rect.width / 2) + "px";
+      panelWindow.style.top = (origY - rect.height / 2) + "px";
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const rect = panelWindow.getBoundingClientRect();
+      const nx = origX + (e.clientX - startX) - rect.width / 2;
+      const ny = origY + (e.clientY - startY) - rect.height / 2;
+      panelWindow.style.left = nx + "px";
+      panelWindow.style.top = ny + "px";
+    });
+
+    handle.addEventListener("pointerup", () => { dragging = false; });
+
+    saveAndRender();
+  </script>
+</body>
+</html>
